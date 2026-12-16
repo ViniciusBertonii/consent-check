@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fixture: Banner that leaks on the next page</title>
+    <script src="/consent-fixture.js" data-mode="buggy-next-page"></script>
+  </head>
+  <body>
+    <h1>Banner that leaks on the next page</h1>
+    <div data-banner>
+      <button onclick="consentFixture.reject()">Reject all</button>
+      <button onclick="consentFixture.accept()">Accept all</button>
+    </div>
+  </body>
+</html>

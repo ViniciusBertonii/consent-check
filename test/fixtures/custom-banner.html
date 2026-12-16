@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fixture: Banner only a custom selector finds</title>
+    <script src="/consent-fixture.js"></script>
+  </head>
+  <body>
+    <h1>Banner only a custom selector finds</h1>
+    <div data-banner>
+      <span class="x-no" onclick="consentFixture.reject()">No, thanks</span>
+      <span class="x-yes" onclick="consentFixture.accept()">Sure</span>
+    </div>
+  </body>
+</html>

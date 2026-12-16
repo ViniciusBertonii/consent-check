@@ -3,18 +3,29 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AuditResult } from '../src/audit.js';
-import { DISCLAIMER, formatResult, main, readTargets } from '../src/cli.js';
+import { DISCLAIMER, formatResult, main, parseCli } from '../src/cli.js';
 import { launchOffline, startFixtureServer } from './helpers/fixtures.js';
 
-describe('readTargets', () => {
+describe('parseCli', () => {
   it('reads URLs given as arguments', async () => {
-    expect(await readTargets(['https://a.es', 'http://b.es/x'])).toEqual(['https://a.es', 'http://b.es/x']);
+    expect(await parseCli(['https://a.es', 'http://b.es/x'])).toEqual({
+      urls: ['https://a.es', 'http://b.es/x'],
+      accept: false,
+    });
   });
 
   it('reads a file, skipping blank lines and comments', async () => {
     const file = join(tmpdir(), `consent-check-urls-${process.pid}.txt`);
     await writeFile(file, '# shops\nhttps://a.es\n\n  https://b.es  \n');
-    expect(await readTargets(['--file', file, 'https://c.es'])).toEqual(['https://c.es', 'https://a.es', 'https://b.es']);
+    expect((await parseCli(['--file', file, 'https://c.es'])).urls).toEqual(['https://c.es', 'https://a.es', 'https://b.es']);
+  });
+
+  it('reads --accept and --reject-selector', async () => {
+    expect(await parseCli(['https://a.es', '--accept', '--reject-selector', '.no'])).toEqual({
+      urls: ['https://a.es'],
+      accept: true,
+      rejectSelector: '.no',
+    });
   });
 
   it.each([
@@ -23,7 +34,7 @@ describe('readTargets', () => {
     [['ftp://example.com'], 'Not an http(s) URL: ftp://example.com'],
     [['--nope', 'https://a.es'], "Unknown option '--nope'"],
   ])('rejects %j', async (argv, message) => {
-    await expect(readTargets(argv)).rejects.toThrow(message);
+    await expect(parseCli(argv)).rejects.toThrow(message);
   });
 });
 
@@ -33,6 +44,9 @@ describe('formatResult', () => {
   const result: AuditResult = {
     url: 'https://shop.es/',
     finalUrl: 'https://shop.es/',
+    banner: 'Cookiebot',
+    reject: { requests: [], cookies: [], judged: [] },
+    accept: null,
     before: {
       requests: [],
       cookies: [],
@@ -71,6 +85,24 @@ describe('formatResult', () => {
     expect(text).toMatch(/✗ Unknown +t\.example\.net\/p\.gif/);
     expect(text).toMatch(/✗ Cookie _fbp +Meta Pixel/);
     expect(text).toContain('Verdict: FAIL (3)');
+  });
+
+  it('shows the banner and the "Reject all" phase', () => {
+    const text = formatResult(result);
+    expect(text).toMatch(/Banner detected \.+ Cookiebot/);
+    expect(text).toMatch(/After "Reject all" \.+ no violations/);
+    expect(text).not.toContain('After "Accept all"');
+  });
+
+  it('says when no banner was found and the reject phase was skipped', () => {
+    const text = formatResult({ ...result, banner: null, reject: null });
+    expect(text).toMatch(/Banner detected \.+ none found, "Reject all" skipped/);
+    expect(text).not.toContain('After "Reject all"');
+  });
+
+  it('lists what fired after "Accept all"', () => {
+    const text = formatResult({ ...result, accept: { trackers: [meta] } });
+    expect(text).toMatch(/After "Accept all" \.+ Meta Pixel \(not part of the verdict\)/);
   });
 
   it('reports Consent Mode pings in their own line, not as violations', () => {

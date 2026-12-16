@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fixture: Banner that ignores Reject</title>
+    <script src="/consent-fixture.js" data-mode="ignore-reject"></script>
+  </head>
+  <body>
+    <h1>Banner that ignores Reject</h1>
+    <div data-banner>
+      <button onclick="consentFixture.reject()">Reject all</button>
+      <button onclick="consentFixture.accept()">Accept all</button>
+    </div>
+  </body>
+</html>

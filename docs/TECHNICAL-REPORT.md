@@ -4,7 +4,7 @@
 |---|---|
 | Author | Marcos Vinícius Bertoni |
 | Scope | Junior-level project, about 2 weeks |
-| Status | Core done (M1). Sections marked *To measure* are filled only with real data. |
+| Status | Banners done (M2). Sections marked *To measure* are filled only with real data. |
 
 ## 1. Context
 
@@ -37,7 +37,7 @@ flowchart LR
   CLI[cli.ts<br/>args, exit code] --> Runner[audit.ts<br/>Playwright session]
   Runner --> Phases[phases:<br/>before / reject / accept]
   Phases --> Collector[collector.ts<br/>requests + cookies]
-  Runner --> CMP[cmp/*.ts<br/>banner adapters]
+  Runner --> CMP[cmp.ts<br/>banner selectors]
   Collector --> Classifier[classify.ts<br/>catalogue match]
   Classifier --> CM[consent-mode.ts<br/>gcs/gcd parser]
   CM --> Verdict[verdict.ts<br/>pass / warning / fail]
@@ -46,7 +46,7 @@ flowchart LR
 ```
 
 - **Catalogue** (`catalogue/trackers.json`, loaded and matched by `src/catalogue.ts`): vendor, category, URL patterns (host suffix plus optional path prefix, matched on whole segments) and cookie names (exact, or a prefix ending in `*`). It is data, not code, so other people can contribute patterns without touching logic ([ADR-0002](adr/0002-tracker-catalogue-as-data.md)).
-- **CMP adapters**: one small module per consent platform, each with `detect(page)` and `rejectAll(page)`. If no adapter matches, a generic adapter tries common button texts in EN, ES and PT. `--reject-selector` covers banners neither recognises.
+- **CMP adapters** (`src/cmp.ts`): one row of selector data per consent platform, then a generic candidate that matches whole button labels in EN, ES and PT. `--reject-selector` covers banners neither recognises ([ADR-0006](adr/0006-consent-platforms-as-selectors.md)).
 - **Phases** each use a fresh browser context, so state from one phase cannot leak into the next. Each phase records for a fixed window after the `load` event, not until "network idle" ([ADR-0005](adr/0005-observation-window-and-phases.md)).
 - **Verdict**: pure function from classified requests and Consent Mode signals to pass / warning / fail ([ADR-0004](adr/0004-verdict-rules.md)).
 
@@ -59,6 +59,7 @@ flowchart LR
 | [ADR-0003](adr/0003-local-fixture-sites.md) | Local fixture sites for tests | Deterministic CI; real sites change every day | Testing against live sites |
 | [ADR-0004](adr/0004-verdict-rules.md) | Verdict rules | Only marketing and unknown requests fail; analytics and cookieless Consent Mode pings warn | Fail on any third-party request |
 | [ADR-0005](adr/0005-observation-window-and-phases.md) | Fixed observation window, reload after rejecting | Catches delayed tags and choices applied on the next page view | `networkidle` (discouraged by Playwright, misses timers) |
+| [ADR-0006](adr/0006-consent-platforms-as-selectors.md) | Consent platforms as selector data, generic labels after | One line per platform; deterministic order | One code module per platform |
 
 ## 5. Testing strategy
 
@@ -82,7 +83,8 @@ Coverage target: 80% of lines in `src/` (*to measure*).
 
 ## 8. Limitations and next steps
 
-- Banners behind iframes or with unusual markup may need a manual selector (`--reject-selector`).
+- Banners behind iframes, in closed shadow roots or with unusual markup may need a manual selector (`--reject-selector`); iframes are not reached at all.
+- Only the banner's first layer is handled: a "Reject all" behind a "Settings" button is not clicked, and the reject phase is reported as skipped.
 - `gcs` and `gcd` are not documented by Google. The parser follows public reverse-engineering and can break when Google changes the format.
 - Whether cookieless Consent Mode pings need consent is legally debated. The tool reports them as a warning and takes no side.
 - Trackers served from the site's own subdomain (for example server-side GTM at `metrics.example.com`) are not matched by host. They show up as unknown at best.

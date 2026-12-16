@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fixture: Usercentrics banner in shadow DOM</title>
+    <script src="/consent-fixture.js"></script>
+  </head>
+  <body>
+    <h1>Usercentrics banner in shadow DOM</h1>
+    <div id="usercentrics-root" data-banner></div>
+    <script>
+      document.getElementById('usercentrics-root').attachShadow({ mode: 'open' }).innerHTML =
+        '<button data-testid="uc-deny-all-button" onclick="consentFixture.reject()">Deny</button>' +
+        '<button data-testid="uc-accept-all-button" onclick="consentFixture.accept()">Accept All</button>';
+    </script>
+  </body>
+</html>

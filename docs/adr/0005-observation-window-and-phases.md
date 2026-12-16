@@ -10,7 +10,8 @@ Playwright's `waitUntil: 'networkidle'` is marked as discouraged in its document
 
 ## Decision
 - Each phase waits for the `load` event, then records for a fixed window. The default is 5 seconds, a starting value to tune with the smoke run in M4.
-- The *after "Reject all"* phase records for the window after the click, then reloads the page and records for the window again. Both recordings count toward the verdict.
+- The *after "Reject all"* phase waits up to one window for a banner, records for the window after the click, then reloads the page and records for the window again. Both recordings count toward the verdict. Counting starts just before the click, so a tag fired inside the click handler counts; cookies count when they are new since the click (ones set earlier are judged in the *before* phase).
+- When no banner appears, the reject phase is skipped and reported as such. It does not change the verdict.
 - The *after "Accept all"* phase follows the same steps and only confirms that the tags exist.
 
 ## Consequences

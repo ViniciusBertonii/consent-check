@@ -11,9 +11,9 @@ export async function startFixtureServer() {
   const server = createServer(async (req, res) => {
     const name = new URL(req.url ?? '/', 'http://x').pathname.slice(1);
     try {
-      if (!/^[a-z-]+\.html$/.test(name)) throw new Error('not a fixture');
-      const html = await readFile(new URL(name, FIXTURES));
-      res.writeHead(200, { 'content-type': 'text/html' }).end(html);
+      if (!/^[a-z-]+\.(html|js)$/.test(name)) throw new Error('not a fixture');
+      const body = await readFile(new URL(name, FIXTURES));
+      res.writeHead(200, { 'content-type': name.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(body);
     } catch {
       res.writeHead(404).end();
     }

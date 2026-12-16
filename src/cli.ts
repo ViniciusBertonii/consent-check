@@ -1,12 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { chromium, type Browser } from 'playwright';
-import { audit, DEFAULT_OPTIONS, LAUNCH_OPTIONS, type AuditResult } from './audit.js';
+import { audit, DEFAULT_OPTIONS, LAUNCH_OPTIONS, type AuditOptions, type AuditResult, type PhaseResult } from './audit.js';
 import { loadCatalogue } from './catalogue.js';
 import type { CollectOptions } from './collector.js';
 import type { Judged } from './verdict.js';
 
-export const USAGE = 'Usage: consent-check <url...> [--file urls.txt]';
+export const USAGE = 'Usage: consent-check <url...> [--file urls.txt] [--accept] [--reject-selector <css>]';
 export const DISCLAIMER =
   'Not legal advice: this is a technical check. A clean result does not prove a site is GDPR-compliant.';
 
@@ -35,9 +35,9 @@ export async function main(
     return 0;
   }
 
-  let urls: string[];
+  let cli: Cli;
   try {
-    urls = await readTargets(argv);
+    cli = await parseCli(argv);
   } catch (error) {
     io.err.write(`${messageOf(error)}\n${USAGE}\n`);
     return 2;
@@ -52,12 +52,17 @@ export async function main(
   }
 
   const catalogue = loadCatalogue();
+  const options: AuditOptions = {
+    ...deps.options,
+    accept: cli.accept,
+    ...(cli.rejectSelector ? { rejectSelector: cli.rejectSelector } : {}),
+  };
   let failed = false;
   let errored = false;
   try {
-    for (const url of urls) {
+    for (const url of cli.urls) {
       try {
-        const result = await audit(browser, url, catalogue, deps.options);
+        const result = await audit(browser, url, catalogue, options);
         io.out.write(formatResult(result));
         failed ||= result.verdict === 'fail';
       } catch (error) {
@@ -74,12 +79,22 @@ export async function main(
   return errored ? 2 : 0;
 }
 
-/** URLs from the arguments and from `--file` (one per line, `#` for comments). Throws on anything that is not http(s). */
-export async function readTargets(argv: string[]): Promise<string[]> {
+export interface Cli {
+  urls: string[];
+  accept: boolean;
+  rejectSelector?: string;
+}
+
+/** URLs from the arguments and from `--file` (one per line, `#` for comments), plus the flags. Throws on anything that is not http(s). */
+export async function parseCli(argv: string[]): Promise<Cli> {
   const { values, positionals } = parseArgs({
     args: argv,
     allowPositionals: true,
-    options: { file: { type: 'string', short: 'f' } },
+    options: {
+      file: { type: 'string', short: 'f' },
+      accept: { type: 'boolean', default: false },
+      'reject-selector': { type: 'string' },
+    },
   });
   const fromFile = values.file
     ? (await readFile(values.file, 'utf8'))
@@ -95,30 +110,45 @@ export async function readTargets(argv: string[]): Promise<string[]> {
       throw new Error(`Not an http(s) URL: ${url}`);
     }
   }
-  return urls;
+  const rejectSelector = values['reject-selector'];
+  return { urls, accept: values.accept, ...(rejectSelector ? { rejectSelector } : {}) };
 }
 
 export function formatResult(result: AuditResult): string {
-  const items = result.before.judged;
+  const phases = [result.before, ...(result.reject ? [result.reject] : [])];
+  const items = phases.flatMap((p) => p.judged);
   const pings = items.filter((i) => i.rule === 'consent-mode-ping');
-  const listed = items.filter((i) => i.rule !== 'consent-mode-ping');
   const fails = items.filter((i) => i.result === 'fail').length;
-  const warnings = listed.length - fails;
 
   const lines = [`consent-check ${result.url}`, ''];
-  const summary = [fails ? plural(fails, 'violation') : 'no violations', ...(warnings ? [plural(warnings, 'warning')] : [])];
-  lines.push(`  ${dots('Before consent')} ${summary.join(', ')}`);
-  for (const item of listed) lines.push(`    ${item.result === 'fail' ? '✗' : '!'} ${describe(item)}`);
-
+  lines.push(`  ${dots('Banner detected')} ${result.banner ?? 'none found, "Reject all" skipped'}`);
+  lines.push(...phaseLines('Before consent', result.before));
+  if (result.reject) lines.push(...phaseLines('After "Reject all"', result.reject));
+  if (result.accept) {
+    const names = result.accept.trackers.map((t) => t.vendor).join(', ') || 'no tracker';
+    lines.push(`  ${dots('After "Accept all"')} ${names} (not part of the verdict)`);
+  }
   if (pings.length > 0) {
     const gcs = pings.map((p) => gcsOf(p)).find(Boolean);
-    lines.push(`  ${dots('Consent Mode v2')} ${plural(pings.length, 'cookieless Google ping')}${gcs ? ` (gcs=${gcs})` : ''}, reported, not counted`);
+    lines.push(
+      `  ${dots('Consent Mode v2')} ${plural(pings.length, 'cookieless Google ping')}${gcs ? ` (gcs=${gcs})` : ''}, reported, not counted`,
+    );
   }
 
-  const verdict = result.verdict.toUpperCase();
   const count = result.verdict === 'fail' ? fails : result.verdict === 'warning' ? items.length : 0;
-  lines.push('', `  Verdict: ${verdict}${count ? ` (${count})` : ''}`, '', '');
+  lines.push('', `  Verdict: ${result.verdict.toUpperCase()}${count ? ` (${count})` : ''}`, '', '');
   return lines.join('\n');
+}
+
+function phaseLines(label: string, phase: PhaseResult): string[] {
+  const listed = phase.judged.filter((i) => i.rule !== 'consent-mode-ping');
+  const fails = listed.filter((i) => i.result === 'fail').length;
+  const warnings = listed.length - fails;
+  const summary = [fails ? plural(fails, 'violation') : 'no violations', ...(warnings ? [plural(warnings, 'warning')] : [])];
+  return [
+    `  ${dots(label)} ${summary.join(', ')}`,
+    ...listed.map((item) => `    ${item.result === 'fail' ? '✗' : '!'} ${describe(item)}`),
+  ];
 }
 
 function describe({ finding, rule }: Judged): string {

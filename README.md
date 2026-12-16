@@ -2,7 +2,7 @@
 
 > Find out whether a website fires marketing trackers before the visitor gives cookie consent.
 
-**Status:** core done (M1): audit before any interaction, catalogue, Consent Mode parsing, verdict and CLI. Consent banners and "Reject all" come next (M2). Results, screenshots and numbers below are filled in only after they are measured.
+**Status:** banners done (M2): audit before any interaction, "Reject all" with a reload, optional "Accept all", 6 consent platforms plus generic labels. HTML and JSON reports come next (M3). Results, screenshots and numbers below are filled in only after they are measured.
 
 ## The problem
 
@@ -26,16 +26,17 @@ npx consent-check https://example.com
 consent-check https://example.com
 
   Banner detected ........ Cookiebot
-  Before consent ......... 2 violations
-    ✗ Meta Pixel      facebook.com/tr        PageView   cookie _fbp set
-    ✗ TikTok Pixel    analytics.tiktok.com   page
-  After "Reject all" ..... 0 violations
+  Before consent ......... 3 violations
+    ✗ Meta Pixel         www.facebook.com/tr
+    ✗ TikTok Pixel       analytics.tiktok.com/api/v2/pixel
+    ✗ Cookie _fbp        Meta Pixel
+  After "Reject all" ..... no violations
   Consent Mode v2 ........ 1 cookieless Google ping (gcs=G100), reported, not counted
 
   Verdict: FAIL (2)
 ```
 
-*Example of the planned output, not a real run.*
+*Example of the output format, not a real site.*
 
 ### How the verdict works
 
@@ -58,7 +59,8 @@ Whether a cookieless ping needs consent is still debated: it still sends the IP 
 
 - [x] CLI for one URL, or a list (`--file urls.txt`)
 - [x] Tracker catalogue: Meta, GA4/Google Ads, TikTok, LinkedIn, Microsoft Ads, Pinterest, Hotjar, Clarity; GTM recognised as a tag manager
-- [ ] Detection and "Reject all" for 6 consent platforms, plus `--reject-selector` for banners no adapter recognises
+- [x] Detection and "Reject all" for 6 consent platforms and generic EN/ES/PT button labels, plus `--reject-selector` for banners no adapter recognises
+- [x] Optional "Accept all" phase (`--accept`) to confirm the tags exist
 - [x] Consent Mode v2 parsing
 - [ ] HTML report (accessible, readable on mobile) and JSON report
 - [x] Exit codes for CI: `1` when a site fails, `2` when a site could not be audited or the arguments are wrong, `0` otherwise (pass or warning)
