@@ -2,7 +2,7 @@
 
 > Find out whether a website fires marketing trackers before the visitor gives cookie consent.
 
-**Status:** ready to publish (M4): audit before any interaction, "Reject all" with a reload, optional "Accept all", HTML and JSON reports, CI workflow and GitHub Action. Not yet on npm. Measured results are in the [technical report](docs/TECHNICAL-REPORT.md#7-results). Results, screenshots and numbers below are filled in only after they are measured.
+**Status:** ready to publish (M4): audit before any interaction, "Reject all" with a reload, optional "Accept all", HTML and JSON reports, CI workflow and GitHub Action. Published on npm as `consent-check`. Measured results are in the [technical report](docs/TECHNICAL-REPORT.md#7-results). Results, screenshots and numbers below are filled in only after they are measured.
 
 ## The problem
 
@@ -65,7 +65,7 @@ Whether a cookieless ping needs consent is still debated: it still sends the IP 
 - [x] Consent Mode v2 parsing
 - [x] HTML report (accessible, readable on mobile, checked with axe-core) and JSON report, written to `--out` (default: the current folder)
 - [x] Exit codes for CI: `1` when a site fails, `2` when a site could not be audited, the reports could not be written or the arguments are wrong, `0` otherwise (pass or warning)
-- [x] GitHub Action definition (`action.yml`), usable once the repository and the npm package are published
+- [x] GitHub Action: `uses: ViniciusBertonii/consent-check@v0.1.0`
 
 ## Running it locally
 
@@ -82,7 +82,7 @@ node dist/bin.js https://example.com
 ## In GitHub Actions
 
 ```yaml
-- uses: ViniciusBertonii/consent-check@v1
+- uses: ViniciusBertonii/consent-check@v0.1.0
   with:
     urls: |
       https://www.example.com/

@@ -1,7 +1,6 @@
 {
   "name": "consent-check",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Find out whether a website fires marketing trackers before the visitor gives cookie consent.",
   "license": "MIT",
   "author": "Marcos Vinícius Bertoni",
@@ -17,7 +16,7 @@
     "catalogue"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "typecheck": "tsc",
     "test": "vitest run",
     "test:watch": "vitest",
