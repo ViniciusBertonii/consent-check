@@ -10,6 +10,7 @@ const TRACKERS = {
   ads: { id: 'google-ads', vendor: 'Google Ads', category: 'marketing' },
   gtm: { id: 'google-tag', vendor: 'Google Tag Manager', category: 'tag-manager' },
   cmp: { id: 'cookiebot', vendor: 'Cookiebot', category: 'necessary' },
+  search: { id: 'site-search', vendor: 'Site search', category: 'functional' },
 } as const;
 
 type TrackerKey = keyof typeof TRACKERS;
@@ -45,16 +46,18 @@ describe('judgePhase: requests (ADR-0004)', () => {
     expect(rulesOf([request('meta')])).toEqual([['fail', 'marketing']]);
   });
 
-  it('fails an unknown third-party request', () => {
-    expect(rulesOf([untracked('unknown', 'tracker.example.net')])).toEqual([['fail', 'unknown']]);
+  it('warns on an unknown third-party request (ADR-0008)', () => {
+    expect(rulesOf([untracked('unknown', 'tracker.example.net')])).toEqual([['warning', 'unknown']]);
   });
 
   it('warns on an analytics request', () => {
     expect(rulesOf([request('ga4')])).toEqual([['warning', 'analytics']]);
   });
 
-  it('does not count tag managers, necessary or first-party requests', () => {
-    expect(rulesOf([request('gtm'), request('cmp'), untracked('first-party', 'cdn.shop.es')])).toEqual([]);
+  it('does not count tag managers, necessary, functional or first-party requests', () => {
+    expect(
+      rulesOf([request('gtm'), request('cmp'), request('search'), untracked('first-party', 'cdn.shop.es')]),
+    ).toEqual([]);
   });
 });
 
@@ -109,8 +112,8 @@ describe('judgePhase: duplicates', () => {
       untracked('unknown', 'b.example.net'),
     ]);
     expect(items).toEqual([
-      ['fail', 'unknown'],
-      ['fail', 'unknown'],
+      ['warning', 'unknown'],
+      ['warning', 'unknown'],
     ]);
   });
 });

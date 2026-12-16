@@ -2,7 +2,7 @@
 
 > Find out whether a website fires marketing trackers before the visitor gives cookie consent.
 
-**Status:** reports done (M3): audit before any interaction, "Reject all" with a reload, optional "Accept all", HTML and JSON reports, CI workflow. Packaging and a measured run on public sites come next (M4). Results, screenshots and numbers below are filled in only after they are measured.
+**Status:** ready to publish (M4): audit before any interaction, "Reject all" with a reload, optional "Accept all", HTML and JSON reports, CI workflow and GitHub Action. Not yet on npm. Measured results are in the [technical report](docs/TECHNICAL-REPORT.md#7-results). Results, screenshots and numbers below are filled in only after they are measured.
 
 ## The problem
 
@@ -40,11 +40,12 @@ _Example of the output format, not a real site._
 
 ### How the verdict works
 
-- **Fail:** a marketing tracker, or a request the catalogue does not recognise, fires before consent or after "Reject all".
-- **Warning:** an analytics tool fires before consent, or Google sends a cookieless Consent Mode ping.
-- **Not counted:** a tag manager (GTM) loading on its own, and requests needed to show the page.
+- **Fail:** a marketing tracker fires, or sets a cookie, before consent or after "Reject all"; or Google Consent Mode says consent was granted before the visitor chose.
+- **Warning:** an analytics tool fires before consent, a third party the catalogue does not recognise is contacted, or Google sends a cookieless Consent Mode ping.
+- **Not counted:** a tag manager loading on its own, requests needed to show the page (consent platform, CDNs, payments, bot protection) and functional widgets (site search, reviews).
+- **Could not audit:** the page answered with an HTTP error, often bot protection. The tool does not try to get past it; run it on sites you own and allow it through.
 
-The full rules are in [ADR-0004](docs/adr/0004-verdict-rules.md).
+The full rules are in [ADR-0004](docs/adr/0004-verdict-rules.md), as amended by [ADR-0008](docs/adr/0008-calibration-after-smoke-run.md).
 
 ### Detail that matters: Google Consent Mode v2
 
@@ -58,13 +59,13 @@ Whether a cookieless ping needs consent is still debated: it still sends the IP 
 ## Features (MVP)
 
 - [x] CLI for one URL, or a list (`--file urls.txt`)
-- [x] Tracker catalogue: Meta, GA4/Google Ads, TikTok, LinkedIn, Microsoft Ads, Pinterest, Hotjar, Clarity; GTM recognised as a tag manager
+- [x] Tracker catalogue: Meta, GA4/Google Ads, TikTok, LinkedIn, Microsoft Ads, Pinterest, Hotjar, Clarity, Adobe, affiliate networks, A/B testing tools and more; tag managers, CDNs, payments and functional widgets recognised so they are not flagged
 - [x] Detection and "Reject all" for 6 consent platforms and generic EN/ES/PT button labels, plus `--reject-selector` for banners no adapter recognises
 - [x] Optional "Accept all" phase (`--accept`) to confirm the tags exist
 - [x] Consent Mode v2 parsing
 - [x] HTML report (accessible, readable on mobile, checked with axe-core) and JSON report, written to `--out` (default: the current folder)
 - [x] Exit codes for CI: `1` when a site fails, `2` when a site could not be audited, the reports could not be written or the arguments are wrong, `0` otherwise (pass or warning)
-- [ ] GitHub Action: `uses: viniciusbertonii/consent-check@v1`
+- [x] GitHub Action definition (`action.yml`), usable once the repository and the npm package are published
 
 ## Running it locally
 
@@ -77,6 +78,20 @@ npm test
 npm run build
 node dist/bin.js https://example.com
 ```
+
+## In GitHub Actions
+
+```yaml
+- uses: ViniciusBertonii/consent-check@v1
+  with:
+    urls: |
+      https://www.example.com/
+      https://shop.example.com/
+    accept: "false" # optional: also run "Accept all"
+    reject-selector: "" # optional: CSS selector of a reject button the tool does not recognise
+```
+
+The step fails when any site fails. Reports are written to the job's working directory; upload them with `actions/upload-artifact` if you want to keep them. Linux runners only.
 
 ## Tech stack
 

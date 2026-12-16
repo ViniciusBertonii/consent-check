@@ -40,6 +40,8 @@ export interface AuditResult {
   /** Trackers seen after "Accept all". Null unless asked for, or when no banner appeared. Never affects the verdict. */
   accept: { trackers: TrackerRef[] } | null;
   verdict: Verdict;
+  /** Wall-clock time of all phases, for N1. */
+  durationMs: number;
 }
 
 /** Audits one URL. Each phase runs in a fresh browser context, so nothing carries over between phases or audits. */
@@ -70,6 +72,7 @@ export async function audit(
     }
   };
 
+  const started = performance.now();
   const before = await runPhase();
   const reject = await runPhase('reject');
   const banner = reject.clicked ?? null;
@@ -84,6 +87,7 @@ export async function audit(
     reject: rejectPhase,
     accept: accept?.clicked ? { trackers: trackersSeen(accept.phase) } : null,
     verdict: verdictOf([...before.phase.judged, ...(rejectPhase?.judged ?? [])]),
+    durationMs: Math.round(performance.now() - started),
   };
 }
 

@@ -37,7 +37,11 @@ export async function collect(
   const cookieNames = async () => (await context.cookies()).map(({ name, domain }) => ({ name, domain }));
 
   const page = await context.newPage();
-  await page.goto(url, { waitUntil: 'load', timeout: options.timeoutMs });
+  const response = await page.goto(url, { waitUntil: 'load', timeout: options.timeoutMs });
+  // An error page is not the site: auditing it would report a false pass. This tool does not bypass bot protection.
+  if (response && response.status() >= 400) {
+    throw new Error(`HTTP ${response.status()}: the page was not served (bot protection is a common cause)`);
+  }
 
   if (!interaction) {
     await page.waitForTimeout(options.windowMs);

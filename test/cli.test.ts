@@ -86,6 +86,7 @@ describe('formatResult', () => {
       ],
     },
     verdict: 'fail',
+    durationMs: 12_000,
   };
 
   it('lists each finding with its vendor and where it went', () => {

@@ -56,8 +56,9 @@ function byCategory(classification: RequestFinding['classification']) {
   switch (classification) {
     case 'marketing':
       return { result: 'fail', rule: 'marketing' } as const;
+    // Warns, not fails (ADR-0008): most unknown hosts in the M4 smoke run were CDNs and widgets.
     case 'unknown':
-      return { result: 'fail', rule: 'unknown' } as const;
+      return { result: 'warning', rule: 'unknown' } as const;
     case 'analytics':
       return { result: 'warning', rule: 'analytics' } as const;
     default:

@@ -5,7 +5,15 @@
       "id": "meta-pixel",
       "vendor": "Meta Pixel",
       "category": "marketing",
-      "patterns": [{ "host": "facebook.com", "path": "/tr" }, { "host": "connect.facebook.net" }],
+      "patterns": [
+        {
+          "host": "facebook.com",
+          "path": "/tr"
+        },
+        {
+          "host": "connect.facebook.net"
+        }
+      ],
       "cookies": ["_fbp", "_fbc"]
     },
     {
@@ -13,9 +21,9 @@
       "vendor": "Google Tag Manager / gtag.js",
       "category": "tag-manager",
       "patterns": [
-        { "host": "googletagmanager.com", "path": "/gtm.js" },
-        { "host": "googletagmanager.com", "path": "/gtag/js" },
-        { "host": "googletagmanager.com", "path": "/ns.html" }
+        {
+          "host": "googletagmanager.com"
+        }
       ],
       "cookies": []
     },
@@ -23,7 +31,15 @@
       "id": "ga4",
       "vendor": "Google Analytics 4",
       "category": "analytics",
-      "patterns": [{ "host": "google-analytics.com" }, { "host": "analytics.google.com", "path": "/g/collect" }],
+      "patterns": [
+        {
+          "host": "google-analytics.com"
+        },
+        {
+          "host": "analytics.google.com",
+          "path": "/g/collect"
+        }
+      ],
       "cookies": ["_ga", "_ga_*", "_gid"]
     },
     {
@@ -31,9 +47,19 @@
       "vendor": "Google Ads",
       "category": "marketing",
       "patterns": [
-        { "host": "doubleclick.net" },
-        { "host": "googleadservices.com" },
-        { "host": "google.com", "path": "/pagead" }
+        {
+          "host": "doubleclick.net"
+        },
+        {
+          "host": "googlesyndication.com"
+        },
+        {
+          "host": "googleadservices.com"
+        },
+        {
+          "host": "google.com",
+          "path": "/pagead"
+        }
       ],
       "cookies": ["_gcl_*"]
     },
@@ -41,77 +67,431 @@
       "id": "tiktok-pixel",
       "vendor": "TikTok Pixel",
       "category": "marketing",
-      "patterns": [{ "host": "analytics.tiktok.com" }],
+      "patterns": [
+        {
+          "host": "analytics.tiktok.com"
+        }
+      ],
       "cookies": ["_ttp"]
     },
     {
       "id": "linkedin-insight",
       "vendor": "LinkedIn Insight Tag",
       "category": "marketing",
-      "patterns": [{ "host": "snap.licdn.com" }, { "host": "px.ads.linkedin.com" }],
+      "patterns": [
+        {
+          "host": "snap.licdn.com"
+        },
+        {
+          "host": "px.ads.linkedin.com"
+        }
+      ],
       "cookies": ["li_fat_id"]
     },
     {
       "id": "microsoft-uet",
       "vendor": "Microsoft Advertising (UET)",
       "category": "marketing",
-      "patterns": [{ "host": "bat.bing.com" }],
+      "patterns": [
+        {
+          "host": "bat.bing.com"
+        },
+        {
+          "host": "bat.bing.net"
+        }
+      ],
       "cookies": ["_uetsid", "_uetvid"]
     },
     {
       "id": "pinterest-tag",
       "vendor": "Pinterest Tag",
       "category": "marketing",
-      "patterns": [{ "host": "ct.pinterest.com" }, { "host": "s.pinimg.com", "path": "/ct" }],
+      "patterns": [
+        {
+          "host": "ct.pinterest.com"
+        },
+        {
+          "host": "s.pinimg.com",
+          "path": "/ct"
+        }
+      ],
       "cookies": ["_pin_unauth"]
     },
     {
       "id": "hotjar",
       "vendor": "Hotjar",
       "category": "analytics",
-      "patterns": [{ "host": "hotjar.com" }, { "host": "hotjar.io" }],
+      "patterns": [
+        {
+          "host": "hotjar.com"
+        },
+        {
+          "host": "hotjar.io"
+        }
+      ],
       "cookies": ["_hjSessionUser_*", "_hjSession_*"]
     },
     {
       "id": "microsoft-clarity",
       "vendor": "Microsoft Clarity",
       "category": "analytics",
-      "patterns": [{ "host": "clarity.ms" }],
+      "patterns": [
+        {
+          "host": "clarity.ms"
+        }
+      ],
       "cookies": ["_clck", "_clsk"]
     },
     {
       "id": "cookiebot",
       "vendor": "Cookiebot",
       "category": "necessary",
-      "patterns": [{ "host": "cookiebot.com" }],
+      "patterns": [
+        {
+          "host": "cookiebot.com"
+        }
+      ],
       "cookies": []
     },
     {
       "id": "onetrust",
       "vendor": "OneTrust",
       "category": "necessary",
-      "patterns": [{ "host": "cookielaw.org" }, { "host": "onetrust.com" }],
+      "patterns": [
+        {
+          "host": "cookielaw.org"
+        },
+        {
+          "host": "onetrust.com"
+        }
+      ],
       "cookies": []
     },
     {
       "id": "didomi",
       "vendor": "Didomi",
       "category": "necessary",
-      "patterns": [{ "host": "privacy-center.org" }],
+      "patterns": [
+        {
+          "host": "privacy-center.org"
+        }
+      ],
       "cookies": []
     },
     {
       "id": "cookieyes",
       "vendor": "CookieYes",
       "category": "necessary",
-      "patterns": [{ "host": "cdn-cookieyes.com" }],
+      "patterns": [
+        {
+          "host": "cdn-cookieyes.com"
+        }
+      ],
       "cookies": []
     },
     {
       "id": "usercentrics",
       "vendor": "Usercentrics",
       "category": "necessary",
-      "patterns": [{ "host": "usercentrics.eu" }],
+      "patterns": [
+        {
+          "host": "usercentrics.eu"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "adobe-audience-manager",
+      "vendor": "Adobe Audience Manager",
+      "category": "marketing",
+      "patterns": [
+        {
+          "host": "demdex.net"
+        }
+      ],
+      "cookies": ["demdex"]
+    },
+    {
+      "id": "awin",
+      "vendor": "Awin (affiliate)",
+      "category": "marketing",
+      "patterns": [
+        {
+          "host": "dwin1.com"
+        },
+        {
+          "host": "awin1.com"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "tradedoubler",
+      "vendor": "Tradedoubler (affiliate)",
+      "category": "marketing",
+      "patterns": [
+        {
+          "host": "tradedoubler.com"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "salesforce-marketing-cloud",
+      "vendor": "Salesforce Marketing Cloud",
+      "category": "marketing",
+      "patterns": [
+        {
+          "host": "igodigital.com"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "salesforce-einstein",
+      "vendor": "Salesforce Commerce Einstein",
+      "category": "analytics",
+      "patterns": [
+        {
+          "host": "cquotient.com"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "cloudflare-web-analytics",
+      "vendor": "Cloudflare Web Analytics",
+      "category": "analytics",
+      "patterns": [
+        {
+          "host": "cloudflareinsights.com"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "optimizely",
+      "vendor": "Optimizely",
+      "category": "analytics",
+      "patterns": [
+        {
+          "host": "optimizely.com"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "vwo",
+      "vendor": "VWO",
+      "category": "analytics",
+      "patterns": [
+        {
+          "host": "visualwebsiteoptimizer.com"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "dynamic-yield",
+      "vendor": "Dynamic Yield",
+      "category": "analytics",
+      "patterns": [
+        {
+          "host": "dynamicyield.com"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "speedcurve",
+      "vendor": "SpeedCurve",
+      "category": "analytics",
+      "patterns": [
+        {
+          "host": "speedcurve.com"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "sealmetrics",
+      "vendor": "Sealmetrics",
+      "category": "analytics",
+      "patterns": [
+        {
+          "host": "sealmetrics.com"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "adobe-tags",
+      "vendor": "Adobe Experience Platform Tags",
+      "category": "tag-manager",
+      "patterns": [
+        {
+          "host": "adobedtm.com"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "cookiepro",
+      "vendor": "CookiePro (OneTrust)",
+      "category": "necessary",
+      "patterns": [
+        {
+          "host": "cookiepro.com"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "public-cdn",
+      "vendor": "Public JavaScript CDN",
+      "category": "necessary",
+      "patterns": [
+        {
+          "host": "cdnjs.cloudflare.com"
+        },
+        {
+          "host": "unpkg.com"
+        },
+        {
+          "host": "cdn.jsdelivr.net"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "bot-protection",
+      "vendor": "Bot protection and captcha",
+      "category": "necessary",
+      "patterns": [
+        {
+          "host": "challenges.cloudflare.com"
+        },
+        {
+          "host": "captcha-delivery.com"
+        },
+        {
+          "host": "recaptcha.net"
+        },
+        {
+          "host": "google.com",
+          "path": "/recaptcha"
+        },
+        {
+          "host": "gstatic.com",
+          "path": "/recaptcha"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "error-monitoring",
+      "vendor": "Error monitoring (Sentry)",
+      "category": "necessary",
+      "patterns": [
+        {
+          "host": "sentry.io"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "payments",
+      "vendor": "Payment provider",
+      "category": "necessary",
+      "patterns": [
+        {
+          "host": "klarna.com"
+        },
+        {
+          "host": "js.stripe.com"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "web-fonts",
+      "vendor": "Google Fonts",
+      "category": "functional",
+      "patterns": [
+        {
+          "host": "fonts.googleapis.com"
+        },
+        {
+          "host": "fonts.gstatic.com"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "site-search",
+      "vendor": "Site search",
+      "category": "functional",
+      "patterns": [
+        {
+          "host": "doofinder.com"
+        },
+        {
+          "host": "cnstrc.com"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "reviews-and-ugc",
+      "vendor": "Reviews and user content widgets",
+      "category": "functional",
+      "patterns": [
+        {
+          "host": "skeepers.io"
+        },
+        {
+          "host": "getflowbox.com"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "size-advisor",
+      "vendor": "Size advisor",
+      "category": "functional",
+      "patterns": [
+        {
+          "host": "mysizeid.com"
+        },
+        {
+          "host": "naiz.fit"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "accessibility-widget",
+      "vendor": "Accessibility widget",
+      "category": "functional",
+      "patterns": [
+        {
+          "host": "acsbapp.com"
+        },
+        {
+          "host": "equalweb.com"
+        }
+      ],
+      "cookies": []
+    },
+    {
+      "id": "google-sign-in",
+      "vendor": "Google sign-in",
+      "category": "functional",
+      "patterns": [
+        {
+          "host": "accounts.google.com"
+        }
+      ],
       "cookies": []
     }
   ]

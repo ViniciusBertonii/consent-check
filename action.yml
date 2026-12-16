@@ -1,0 +1,45 @@
+name: consent-check
+description: Fail the build when a website fires marketing trackers before the visitor gives cookie consent.
+author: Marcos Vinícius Bertoni
+branding:
+  icon: shield
+  color: red
+
+inputs:
+  urls:
+    description: URLs to audit, separated by spaces or new lines.
+    required: true
+  accept:
+    description: Also run the "Accept all" phase, to list which trackers the site has (`true` or `false`).
+    required: false
+    default: "false"
+  reject-selector:
+    description: CSS selector of the reject button, for banners the tool does not recognise.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24
+    # Installs the npm release whose version matches this action's tag, so action and CLI never drift apart.
+    - shell: bash
+      run: |
+        version="$(node -p "require('$GITHUB_ACTION_PATH/package.json').version")"
+        npm install --prefix "$RUNNER_TEMP/consent-check" --no-save "consent-check@$version"
+        "$RUNNER_TEMP/consent-check/node_modules/.bin/playwright" install --with-deps chromium
+        # Ubuntu 24.04 blocks the user namespaces Chromium's sandbox needs; the audit keeps the sandbox on.
+        sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+    # Inputs go through environment variables and are passed as separate arguments, never evaluated as shell code.
+    - shell: bash
+      env:
+        URLS: ${{ inputs.urls }}
+        ACCEPT: ${{ inputs.accept }}
+        REJECT_SELECTOR: ${{ inputs.reject-selector }}
+      run: |
+        read -r -a args <<< "$(printf '%s' "$URLS" | tr '\n' ' ')"
+        if [ "$ACCEPT" = "true" ]; then args+=(--accept); fi
+        if [ -n "$REJECT_SELECTOR" ]; then args+=(--reject-selector "$REJECT_SELECTOR"); fi
+        "$RUNNER_TEMP/consent-check/node_modules/.bin/consent-check" "${args[@]}"

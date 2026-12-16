@@ -23,7 +23,8 @@
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "lint": "biome check .",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "prepack": "npm run build"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -36,5 +37,23 @@
   "dependencies": {
     "playwright": "^1.66.0",
     "tldts": "^7.6.9"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ViniciusBertonii/consent-check.git"
+  },
+  "homepage": "https://github.com/ViniciusBertonii/consent-check#readme",
+  "bugs": {
+    "url": "https://github.com/ViniciusBertonii/consent-check/issues"
+  },
+  "keywords": [
+    "gdpr",
+    "cookies",
+    "consent",
+    "consent-mode",
+    "meta-pixel",
+    "ga4",
+    "playwright",
+    "cli"
+  ]
 }

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-export const CATEGORIES = ['marketing', 'analytics', 'tag-manager', 'necessary'] as const;
+export const CATEGORIES = ['marketing', 'analytics', 'tag-manager', 'necessary', 'functional'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 /** Matches when the request host is `host` or one of its subdomains, and the path starts with `path` as whole segments. */

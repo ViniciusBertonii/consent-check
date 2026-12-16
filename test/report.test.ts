@@ -56,6 +56,7 @@ const failing: AuditResult = {
   },
   accept: { trackers: [meta] },
   verdict: 'fail',
+  durationMs: 21_000,
 };
 const clean: AuditResult = {
   url: 'https://clean.es/',
@@ -65,6 +66,7 @@ const clean: AuditResult = {
   reject: null,
   accept: null,
   verdict: 'pass',
+  durationMs: 10_000,
 };
 const report = buildReport(
   [failing, clean],
@@ -116,6 +118,7 @@ describe('HTML report', () => {
     expect(html).toContain('Before consent');
     expect(html).toContain('After “Reject all”');
     expect(html).toContain('Cookiebot');
+    expect(html).toContain('audited in 21 s');
     expect(html).toContain('www.facebook.com/tr');
     expect(html).toContain('Cookie _fbp');
     expect(html).toContain('After “Accept all”');

@@ -20,6 +20,29 @@ const samples: Record<string, string> = {
   didomi: 'https://sdk.privacy-center.org/loader.js',
   cookieyes: 'https://cdn-cookieyes.com/client_data/abc/script.js',
   usercentrics: 'https://web.cmp.usercentrics.eu/ui/loader.js',
+  cookiepro: 'https://cookie-cdn.cookiepro.com/scripttemplates/otSDKStub.js',
+  'adobe-tags': 'https://assets.adobedtm.com/launch-abc.min.js',
+  'adobe-audience-manager': 'https://adobedc.demdex.net/ee/v1/interact',
+  awin: 'https://www.dwin1.com/12345.js',
+  tradedoubler: 'https://swrap.tradedoubler.com/wrap',
+  'salesforce-marketing-cloud': 'https://123.collect.igodigital.com/c2/123/track_page_view',
+  'salesforce-einstein': 'https://cdn.cquotient.com/js/v2/gretel.min.js',
+  'cloudflare-web-analytics': 'https://static.cloudflareinsights.com/beacon.min.js',
+  optimizely: 'https://cdn.optimizely.com/js/123.js',
+  vwo: 'https://dev.visualwebsiteoptimizer.com/j.php',
+  'dynamic-yield': 'https://cdn-eu.dynamicyield.com/api/123/api_dynamic.js',
+  speedcurve: 'https://cdn.speedcurve.com/js/lux.js',
+  sealmetrics: 'https://t.sealmetrics.com/t.js',
+  'web-fonts': 'https://fonts.googleapis.com/css2?family=Inter',
+  'public-cdn': 'https://cdnjs.cloudflare.com/ajax/libs/x/1.0/x.js',
+  'bot-protection': 'https://challenges.cloudflare.com/turnstile/v0/api.js',
+  'error-monitoring': 'https://o1.ingest.de.sentry.io/api/1/envelope/',
+  payments: 'https://js.klarna.com/web-sdk/v1/klarna.js',
+  'site-search': 'https://cdn.doofinder.com/livelayer/1/js/loader.min.js',
+  'reviews-and-ugc': 'https://widgets.rr.skeepers.io/generated/abc.js',
+  'size-advisor': 'https://naizfitbundle.mysizeid.com/x.js',
+  'accessibility-widget': 'https://cdn.acsbapp.com/apps/app/dist/js/app.js',
+  'google-sign-in': 'https://accounts.google.com/gsi/client',
 };
 
 describe('catalogue file', () => {
@@ -64,6 +87,17 @@ describe('catalogue categories that drive the verdict (ADR-0004)', () => {
 
   it('treats consent platform scripts as necessary', () => {
     expect(categoryOf('https://consent.cookiebot.com/uc.js')).toBe('necessary');
+  });
+
+  it('treats every Google Tag Manager path as a tag manager', () => {
+    expect(categoryOf('https://www.googletagmanager.com/gtag/destination?id=AW-1')).toBe('tag-manager');
+  });
+
+  it('knows the second hosts of Google Ads and Microsoft UET', () => {
+    expect(matchRequest(catalogue, 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')?.id).toBe(
+      'google-ads',
+    );
+    expect(matchRequest(catalogue, 'https://bat.bing.net/action/0?ti=1')?.id).toBe('microsoft-uet');
   });
 
   it('recognises tracker cookies', () => {

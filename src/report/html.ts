@@ -57,7 +57,7 @@ function site(a: AuditResult, i: number): string {
   );
   return `<section aria-labelledby="site-${i}">
 <h2 id="site-${i}">${esc(a.url)}</h2>
-<p>Verdict: ${verdict(a)}${a.finalUrl !== a.url ? ` · ended up at ${esc(a.finalUrl)}` : ''}</p>
+<p>Verdict: ${verdict(a)} · audited in ${Math.round(a.durationMs / 1000)} s${a.finalUrl !== a.url ? ` · ended up at ${esc(a.finalUrl)}` : ''}</p>
 <p>${a.banner ? `Consent banner: ${esc(a.banner)}` : 'No consent banner found, so “Reject all” was not tested.'}</p>
 ${phase('Before consent', a.before, `before-${i}`)}
 ${a.reject ? phase('After “Reject all”', a.reject, `reject-${i}`) : ''}

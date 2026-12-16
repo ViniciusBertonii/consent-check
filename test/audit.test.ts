@@ -51,6 +51,8 @@ describe('audit on local fixture sites', { timeout: 30_000 }, () => {
     const result = await audit(browser, server.url('compliant.html'), catalogue, options);
 
     expect(result.verdict).toBe('pass');
+    // Before phase (window) plus the reject phase's banner wait (window): at least two windows.
+    expect(result.durationMs).toBeGreaterThanOrEqual(2 * options.windowMs);
     expect(result.before.requests.map((r) => r.classification)).toEqual(
       expect.arrayContaining(['necessary', 'tag-manager', 'first-party']),
     );
@@ -68,6 +70,13 @@ describe('audit on local fixture sites', { timeout: 30_000 }, () => {
     const result = await audit(browser, server.url('compliant.html'), catalogue, options);
 
     expect(result.before.cookies.map((c) => c.name)).toEqual(['session']);
+    expect(browser.contexts()).toHaveLength(0);
+  });
+
+  it('refuses to audit a page served with an HTTP error, such as a bot-protection 403', async () => {
+    await expect(audit(browser, server.url('blocked.html'), catalogue, options)).rejects.toThrow(
+      /HTTP 403.*bot protection/,
+    );
     expect(browser.contexts()).toHaveLength(0);
   });
 

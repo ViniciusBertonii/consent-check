@@ -1,10 +1,10 @@
 # Technical report: consent-check
 
-|        |                                                                                 |
-| ------ | ------------------------------------------------------------------------------- |
-| Author | Marcos Vinícius Bertoni                                                         |
-| Scope  | Junior-level project, about 2 weeks                                             |
-| Status | Reports done (M3). Sections marked _To measure_ are filled only with real data. |
+|        |                                                                                                                                            |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Author | Marcos Vinícius Bertoni                                                                                                                    |
+| Scope  | Junior-level project, about 2 weeks                                                                                                        |
+| Status | Delivery prepared (M4): packaged, measured on a smoke set; not yet published. Sections marked _To measure_ are filled only with real data. |
 
 ## 1. Context
 
@@ -15,7 +15,7 @@ Marketing teams install tags through GTM, plugins and agencies. Nobody owns the 
 ### Functional
 
 - F1. Audit one URL, or a list of URLs.
-- F2. Classify each request as marketing / analytics / tag manager / necessary / unknown, using a versioned catalogue.
+- F2. Classify each request as marketing / analytics / tag manager / necessary / functional / unknown, using a versioned catalogue.
 - F3. Compare three phases: _before interaction_, _after "Reject all"_ (including one reload) and, optionally, _after "Accept all"_ (to confirm that the tags exist at all). See [ADR-0005](adr/0005-observation-window-and-phases.md).
 - F4. Parse Google Consent Mode v2 (`gcs`, `gcd`) and report cookieless pings in their own section.
 - F5. Give a verdict (pass / warning / fail) following [ADR-0004](adr/0004-verdict-rules.md). Write HTML and JSON reports. Exit with code 1 when the verdict is fail.
@@ -23,7 +23,7 @@ Marketing teams install tags through GTM, plugins and agencies. Nobody owns the 
 
 ### Non-functional
 
-- N1. One URL audited in under a target time on a regular connection (_to measure_).
+- N1. One URL audited in a predictable time. Measured: 35.5 s median, 38.7 s maximum with all three phases and the default 5 s window (section 7).
 - N2. Deterministic tests: no internet access needed in CI.
 - N3. No data leaves the machine: no telemetry, no external API.
 - N4. The HTML report meets WCAG 2.2 AA (checked with axe-core).
@@ -64,6 +64,7 @@ flowchart LR
 | [ADR-0005](adr/0005-observation-window-and-phases.md)  | Fixed observation window, reload after rejecting         | Catches delayed tags and choices applied on the next page view                                     | `networkidle` (discouraged by Playwright, misses timers)                                 |
 | [ADR-0006](adr/0006-consent-platforms-as-selectors.md) | Consent platforms as selector data, generic labels after | One line per platform; deterministic order                                                         | One code module per platform                                                             |
 | [ADR-0007](adr/0007-biome-for-lint-and-format.md)      | Biome for lint and format                                | One tool, independent of the TypeScript 7 compiler                                                 | ESLint with typescript-eslint                                                            |
+| [ADR-0008](adr/0008-calibration-after-smoke-run.md)    | Calibration after the smoke run                          | HTTP errors stop the audit; unknown hosts warn; `functional` category                              | Keep unknown = fail; bypass bot protection                                               |
 
 ## 5. Testing strategy
 
@@ -74,7 +75,7 @@ flowchart LR
 | Accessibility              | HTML report at 1280 px and 375 px, plus a control page with known violations                                           | axe-core                  |
 | Smoke (manual, outside CI) | 20 public sites                                                                                                        | script `scripts/smoke.ts` |
 
-Coverage target: 80% of lines in `src/` (_to measure_).
+Coverage target: 80% of lines in `src/`, enforced by `npm run coverage`. Measured at M4: above 99% of lines, above 90% of branches.
 
 ## 6. Security and privacy
 
@@ -84,7 +85,30 @@ Coverage target: 80% of lines in `src/` (_to measure_).
 
 ## 7. Results
 
-_To measure after M3:_ audit time per URL, the precision of the catalogue on the smoke set, and the number of CMPs handled automatically.
+Smoke run on 16 December 2026: 20 public Spanish online shops, home page only, `--accept`, default settings, one run from a residential connection in Brazil. Results are published in aggregate only; no site is named.
+
+| Measure                                                      | First run (M3 build)                 | After calibration (ADR-0008)                                           |
+| ------------------------------------------------------------ | ------------------------------------ | ---------------------------------------------------------------------- |
+| Sites attempted                                              | 20                                   | 20                                                                     |
+| Home page answered with HTTP 403/405 (likely bot protection) | 15, wrongly audited as error pages   | 15, reported as "could not audit"                                      |
+| Sites actually audited                                       | 5                                    | 5                                                                      |
+| Consent banner found and clicked, of the sites audited       | 4 of 5 (3 OneTrust, 1 generic label) | 4 of 5                                                                 |
+| Verdict fail                                                 | 12 of 20, all from unknown hosts     | 4 of 5 audited                                                         |
+| Catalogued marketing tracker before consent                  | 0                                    | 4 of 5 audited (affiliate networks, Salesforce Marketing Cloud, Adobe) |
+| Meta Pixel before consent                                    | 0                                    | 0 of 5                                                                 |
+| Catalogued marketing tracker after "Reject all"              | 0                                    | 3 of 5 audited (see caveats)                                           |
+| Sites with cookieless Consent Mode pings                     | 3                                    | 4 of 5                                                                 |
+| Consent Mode granted by default                              | 0                                    | 0                                                                      |
+| Distinct unknown third-party hosts                           | 57                                   | 7                                                                      |
+| Audit time per site, median / max                            | 11.6 s / 37.7 s (mostly error pages) | 35.5 s / 38.7 s                                                        |
+
+Caveats:
+
+- Five audited sites are a test of the tool, not a measure of the Spanish market.
+- The catalogue entries behind the new failures were added from this same run, so the second column is not an independent measure of precision. Precision was not measured: that needs a fresh set of sites and a manual check of every finding.
+- Some failing classifications are debatable: affiliate networks (they argue their tracking is needed to pay commissions), and `adobedc.demdex.net`, Adobe's collection edge, which carries analytics as well as advertising data.
+- Microsoft UET and some Google Ads hosts have their own consent signals. The tool only reads Google's `gcs`, so after "Reject all" a cookieless, consent-aware ping from those hosts is still reported as marketing.
+- Each site ran once. Results can change between runs (A/B tests, geolocation, time of day).
 
 ## 8. Limitations and next steps
 
@@ -98,4 +122,6 @@ _To measure after M3:_ audit time per URL, the precision of the catalogue on the
 - Consent platform fixtures copy each platform's markup at one point in time. Real banners change, so an adapter can pass its tests and still fail on a live site. The smoke run in M4 is the check for that.
 - The Chromium sandbox can fail to start on Linux hosts that restrict user namespaces. The CI workflow lifts that restriction on the runner (`kernel.apparmor_restrict_unprivileged_userns=0`); it has not run on GitHub yet.
 - `--out` overwrites `report.html` and `report.json` in the target folder.
+- Most large Spanish shops answer a headless browser with HTTP 403 (bot protection). The tool reports "could not audit" and does not try to get past it; it is meant for sites whose owners can allow it through.
+- Consent signals other than Google's `gcs`/`gcd` (Microsoft UET, TCF strings) are not read.
 - Next: Firefox and WebKit runs, scheduled monitoring and a diff between two audits.

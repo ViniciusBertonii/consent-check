@@ -11,6 +11,10 @@ export async function startFixtureServer() {
   const server = createServer(async (req, res) => {
     const name = new URL(req.url ?? '/', 'http://x').pathname.slice(1);
     try {
+      if (name === 'blocked.html') {
+        res.writeHead(403, { 'content-type': 'text/html' }).end('<!doctype html><title>Access denied</title>');
+        return;
+      }
       if (!/^[a-z-]+\.(html|js)$/.test(name)) throw new Error('not a fixture');
       const body = await readFile(new URL(name, FIXTURES));
       res.writeHead(200, { 'content-type': name.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(body);
