@@ -1,9 +1,15 @@
 import type { Browser, LaunchOptions } from 'playwright';
 import type { Catalogue } from './catalogue.js';
-import { classifyCookie, classifyRequest, type CookieFinding, type RequestFinding, type TrackerRef } from './classify.js';
-import { findChoice, type Choice } from './cmp.js';
-import { collect, type CollectOptions } from './collector.js';
-import { judgePhase, verdictOf, type Judged, type Verdict } from './verdict.js';
+import {
+  type CookieFinding,
+  classifyCookie,
+  classifyRequest,
+  type RequestFinding,
+  type TrackerRef,
+} from './classify.js';
+import { type Choice, findChoice } from './cmp.js';
+import { type CollectOptions, collect } from './collector.js';
+import { type Judged, judgePhase, type Verdict, verdictOf } from './verdict.js';
 
 /** Audited pages are untrusted: keep Chromium's sandbox on (Playwright turns it off by default). */
 export const LAUNCH_OPTIONS: LaunchOptions = { chromiumSandbox: true };

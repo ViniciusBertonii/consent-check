@@ -15,13 +15,13 @@ export interface ConsentMode extends GcsSignals {
   gcd?: GcdSignals;
 }
 
-const GCS_STATE: Record<string, ConsentState> = { '1': 'granted', '0': 'denied', '-': 'unset' };
+const gcsState = (c: string | undefined): ConsentState => (c === '1' ? 'granted' : c === '0' ? 'denied' : 'unset');
 
 /** `gcs=G1<ad_storage><analytics_storage>`, each `1` granted, `0` denied, `-` not set. */
 export function parseGcs(value: string): GcsSignals | undefined {
   const match = /^G1([01-])([01-])$/.exec(value);
   if (!match) return undefined;
-  return { adStorage: GCS_STATE[match[1]!]!, analyticsStorage: GCS_STATE[match[2]!]! };
+  return { adStorage: gcsState(match[1]), analyticsStorage: gcsState(match[2]) };
 }
 
 // Final state of each letter in `gcd`, from public reverse-engineering (Google does not document it).

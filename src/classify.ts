@@ -1,6 +1,6 @@
 import { getDomain } from 'tldts';
-import { matchCookie, matchRequest, type Catalogue, type Category, type Tracker } from './catalogue.js';
-import { consentModeOf, type ConsentMode } from './consent-mode.js';
+import { type Catalogue, type Category, matchCookie, matchRequest, type Tracker } from './catalogue.js';
+import { type ConsentMode, consentModeOf } from './consent-mode.js';
 
 export type TrackerRef = Pick<Tracker, 'id' | 'vendor' | 'category'>;
 
@@ -47,7 +47,12 @@ export function classifyRequest(catalogue: Catalogue, url: string, siteUrls: str
   const tracker = matchRequest(catalogue, url);
   if (tracker) {
     const consentMode = consentModeOf(url);
-    return { ...base, classification: tracker.category, tracker: refOf(tracker), ...(consentMode ? { consentMode } : {}) };
+    return {
+      ...base,
+      classification: tracker.category,
+      tracker: refOf(tracker),
+      ...(consentMode ? { consentMode } : {}),
+    };
   }
   const site = siteUrls.map((u) => partyOf(new URL(u).hostname));
   return { ...base, classification: site.includes(partyOf(hostname)) ? 'first-party' : 'unknown' };
@@ -56,7 +61,9 @@ export function classifyRequest(catalogue: Catalogue, url: string, siteUrls: str
 export function classifyCookie(catalogue: Catalogue, cookie: { name: string; domain: string }): CookieFinding {
   const base = { kind: 'cookie', name: cookie.name, domain: cookie.domain } as const;
   const tracker = matchCookie(catalogue, cookie.name);
-  return tracker ? { ...base, classification: tracker.category, tracker: refOf(tracker) } : { ...base, classification: 'unknown' };
+  return tracker
+    ? { ...base, classification: tracker.category, tracker: refOf(tracker) }
+    : { ...base, classification: 'unknown' };
 }
 
 /** Registrable domain (public suffix list), or the bare host for IPs and hosts like localhost. */

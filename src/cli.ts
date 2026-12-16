@@ -1,14 +1,25 @@
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { chromium, type Browser } from 'playwright';
-import { audit, DEFAULT_OPTIONS, LAUNCH_OPTIONS, type AuditOptions, type AuditResult, type PhaseResult } from './audit.js';
+import { type Browser, chromium } from 'playwright';
+import {
+  type AuditOptions,
+  type AuditResult,
+  audit,
+  DEFAULT_OPTIONS,
+  LAUNCH_OPTIONS,
+  type PhaseResult,
+} from './audit.js';
 import { loadCatalogue } from './catalogue.js';
 import type { CollectOptions } from './collector.js';
+import { toHtml } from './report/html.js';
+import { type AuditError, buildReport, DISCLAIMER, toJson } from './report/json.js';
 import type { Judged } from './verdict.js';
 
-export const USAGE = 'Usage: consent-check <url...> [--file urls.txt] [--accept] [--reject-selector <css>]';
-export const DISCLAIMER =
-  'Not legal advice: this is a technical check. A clean result does not prove a site is GDPR-compliant.';
+export { DISCLAIMER };
+
+export const USAGE =
+  'Usage: consent-check <url...> [--file urls.txt] [--accept] [--reject-selector <css>] [--out <dir>]';
 
 interface Writer {
   write(text: string): unknown;
@@ -22,8 +33,9 @@ export interface Deps {
 const DEFAULT_DEPS: Deps = { launch: () => chromium.launch(LAUNCH_OPTIONS), options: DEFAULT_OPTIONS };
 
 /**
- * Runs the CLI and returns the exit code: 1 if any site fails, otherwise 2 if any site
- * could not be audited or the arguments are wrong, otherwise 0 (pass or warning).
+ * Runs the CLI, writes report.json and report.html to `--out` (default: the current folder, overwriting them),
+ * and returns the exit code: 1 if any site fails, otherwise 2 if any site could not be audited, the reports
+ * could not be written or the arguments are wrong, otherwise 0 (pass or warning).
  */
 export async function main(
   argv: string[],
@@ -57,16 +69,16 @@ export async function main(
     accept: cli.accept,
     ...(cli.rejectSelector ? { rejectSelector: cli.rejectSelector } : {}),
   };
-  let failed = false;
-  let errored = false;
+  const results: AuditResult[] = [];
+  const errors: AuditError[] = [];
   try {
     for (const url of cli.urls) {
       try {
         const result = await audit(browser, url, catalogue, options);
         io.out.write(formatResult(result));
-        failed ||= result.verdict === 'fail';
+        results.push(result);
       } catch (error) {
-        errored = true;
+        errors.push({ url, message: messageOf(error) });
         io.err.write(`Could not audit ${url}: ${messageOf(error)}\n\n`);
       }
     }
@@ -74,15 +86,28 @@ export async function main(
     await browser.close();
   }
 
+  let reportFailed = false;
+  try {
+    const report = buildReport(results, errors);
+    await mkdir(cli.out, { recursive: true });
+    await writeFile(join(cli.out, 'report.json'), toJson(report));
+    await writeFile(join(cli.out, 'report.html'), toHtml(report));
+    io.out.write(`Reports: ${join(cli.out, 'report.html')}, ${join(cli.out, 'report.json')}\n`);
+  } catch (error) {
+    reportFailed = true;
+    io.err.write(`Could not write the reports: ${messageOf(error)}\n`);
+  }
+
   io.out.write(`${DISCLAIMER}\n`);
-  if (failed) return 1;
-  return errored ? 2 : 0;
+  if (results.some((r) => r.verdict === 'fail')) return 1;
+  return errors.length > 0 || reportFailed ? 2 : 0;
 }
 
 export interface Cli {
   urls: string[];
   accept: boolean;
   rejectSelector?: string;
+  out: string;
 }
 
 /** URLs from the arguments and from `--file` (one per line, `#` for comments), plus the flags. Throws on anything that is not http(s). */
@@ -94,6 +119,7 @@ export async function parseCli(argv: string[]): Promise<Cli> {
       file: { type: 'string', short: 'f' },
       accept: { type: 'boolean', default: false },
       'reject-selector': { type: 'string' },
+      out: { type: 'string', default: '.' },
     },
   });
   const fromFile = values.file
@@ -111,7 +137,7 @@ export async function parseCli(argv: string[]): Promise<Cli> {
     }
   }
   const rejectSelector = values['reject-selector'];
-  return { urls, accept: values.accept, ...(rejectSelector ? { rejectSelector } : {}) };
+  return { urls, accept: values.accept, out: values.out, ...(rejectSelector ? { rejectSelector } : {}) };
 }
 
 export function formatResult(result: AuditResult): string {
@@ -144,7 +170,10 @@ function phaseLines(label: string, phase: PhaseResult): string[] {
   const listed = phase.judged.filter((i) => i.rule !== 'consent-mode-ping');
   const fails = listed.filter((i) => i.result === 'fail').length;
   const warnings = listed.length - fails;
-  const summary = [fails ? plural(fails, 'violation') : 'no violations', ...(warnings ? [plural(warnings, 'warning')] : [])];
+  const summary = [
+    fails ? plural(fails, 'violation') : 'no violations',
+    ...(warnings ? [plural(warnings, 'warning')] : []),
+  ];
   return [
     `  ${dots(label)} ${summary.join(', ')}`,
     ...listed.map((item) => `    ${item.result === 'fail' ? '✗' : '!'} ${describe(item)}`),
@@ -155,7 +184,8 @@ function describe({ finding, rule }: Judged): string {
   if (finding.kind === 'cookie') return `${`Cookie ${finding.name}`.padEnd(18)} ${finding.tracker?.vendor ?? ''}`;
   const { host, pathname } = new URL(finding.url);
   const label = finding.tracker?.vendor ?? 'Unknown';
-  const note = rule === 'consent-mode-granted' ? `  Consent Mode says granted before any choice (gcs=${gcsOf({ finding })})` : '';
+  const note =
+    rule === 'consent-mode-granted' ? `  Consent Mode says granted before any choice (gcs=${gcsOf({ finding })})` : '';
   return `${label.padEnd(18)} ${host}${pathname}${note}`;
 }
 
@@ -172,5 +202,5 @@ function plural(n: number, word: string): string {
 }
 
 function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message.split('\n')[0]! : String(error);
+  return error instanceof Error ? (error.message.split('\n', 1)[0] ?? error.message) : String(error);
 }

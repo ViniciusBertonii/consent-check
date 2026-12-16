@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -11,20 +11,26 @@ describe('parseCli', () => {
     expect(await parseCli(['https://a.es', 'http://b.es/x'])).toEqual({
       urls: ['https://a.es', 'http://b.es/x'],
       accept: false,
+      out: '.',
     });
   });
 
   it('reads a file, skipping blank lines and comments', async () => {
     const file = join(tmpdir(), `consent-check-urls-${process.pid}.txt`);
     await writeFile(file, '# shops\nhttps://a.es\n\n  https://b.es  \n');
-    expect((await parseCli(['--file', file, 'https://c.es'])).urls).toEqual(['https://c.es', 'https://a.es', 'https://b.es']);
+    expect((await parseCli(['--file', file, 'https://c.es'])).urls).toEqual([
+      'https://c.es',
+      'https://a.es',
+      'https://b.es',
+    ]);
   });
 
   it('reads --accept and --reject-selector', async () => {
-    expect(await parseCli(['https://a.es', '--accept', '--reject-selector', '.no'])).toEqual({
+    expect(await parseCli(['https://a.es', '--accept', '--reject-selector', '.no', '--out', 'reports'])).toEqual({
       urls: ['https://a.es'],
       accept: true,
       rejectSelector: '.no',
+      out: 'reports',
     });
   });
 
@@ -55,7 +61,12 @@ describe('formatResult', () => {
         {
           result: 'fail',
           rule: 'unknown',
-          finding: { kind: 'request', url: 'https://t.example.net/p.gif', host: 't.example.net', classification: 'unknown' },
+          finding: {
+            kind: 'request',
+            url: 'https://t.example.net/p.gif',
+            host: 't.example.net',
+            classification: 'unknown',
+          },
         },
         {
           result: 'fail',
@@ -106,7 +117,9 @@ describe('formatResult', () => {
   });
 
   it('reports Consent Mode pings in their own line, not as violations', () => {
-    expect(formatResult(result)).toMatch(/Consent Mode v2 \.+ 1 cookieless Google ping \(gcs=G100\), reported, not counted/);
+    expect(formatResult(result)).toMatch(
+      /Consent Mode v2 \.+ 1 cookieless Google ping \(gcs=G100\), reported, not counted/,
+    );
   });
 
   it('says so when nothing was found', () => {
@@ -130,13 +143,35 @@ describe('main', { timeout: 60_000 }, () => {
     await server?.close();
   });
 
+  // Every run writes its reports to a fresh temp folder, never into the project.
   async function run(argv: string[]) {
     let out = '';
     let err = '';
+    const dir = await mkdtemp(join(tmpdir(), 'consent-check-'));
     const io = { out: { write: (s: string) => (out += s) }, err: { write: (s: string) => (err += s) } };
-    const code = await main(argv, io, deps);
-    return { code, out, err };
+    const code = await main([...argv, '--out', dir], io, deps);
+    return { code, out, err, dir };
   }
+
+  it('writes report.json and report.html, including the sites it could not audit', async () => {
+    const { dir, out } = await run([server.url('non-compliant.html'), 'https://unreachable.invalid/']);
+    const json = JSON.parse(await readFile(join(dir, 'report.json'), 'utf8'));
+    const html = await readFile(join(dir, 'report.html'), 'utf8');
+
+    expect(json.audits.map((a: { verdict: string }) => a.verdict)).toEqual(['fail']);
+    expect(json.errors.map((e: { url: string }) => e.url)).toEqual(['https://unreachable.invalid/']);
+    expect(html).toContain('Could not audit');
+    expect(out).toContain(join(dir, 'report.html'));
+  });
+
+  it('exits 2 when the reports cannot be written', async () => {
+    const file = join(tmpdir(), `consent-check-not-a-dir-${process.pid}`);
+    await writeFile(file, '');
+    let err = '';
+    const io = { out: { write: () => true }, err: { write: (s: string) => (err += s) } };
+    expect(await main([server.url('compliant.html'), '--out', file], io, deps)).toBe(2);
+    expect(err).toContain('Could not write the reports');
+  });
 
   it('exits 1 when a site fails, and always prints the disclaimer', async () => {
     const { code, out } = await run([server.url('non-compliant.html'), server.url('compliant.html')]);

@@ -72,7 +72,8 @@ export async function findChoice(page: Page, choice: Choice, options: ClickOptio
 }
 
 function candidatesFor(page: Page, choice: Choice, rejectSelector?: string): { name: string; locator: Locator }[] {
-  if (choice === 'reject' && rejectSelector) return [{ name: 'custom selector', locator: page.locator(rejectSelector) }];
+  if (choice === 'reject' && rejectSelector)
+    return [{ name: 'custom selector', locator: page.locator(rejectSelector) }];
   const label = LABELS[choice];
   return [
     ...ADAPTERS.map((a) => ({ name: a.name, locator: page.locator(a[choice]) })),

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { chromium, type Browser } from 'playwright';
+import { type Browser, chromium } from 'playwright';
 import { LAUNCH_OPTIONS } from '../../src/audit.js';
 
 const FIXTURES = new URL('../fixtures/', import.meta.url);

@@ -23,7 +23,10 @@ describe('audit on local fixture sites', { timeout: 30_000 }, () => {
     const result = await audit(browser, server.url('non-compliant.html'), catalogue, options);
 
     expect(result.verdict).toBe('fail');
-    const rules = result.before.judged.map((j) => [j.rule, j.finding.kind === 'cookie' ? j.finding.name : j.finding.host]);
+    const rules = result.before.judged.map((j) => [
+      j.rule,
+      j.finding.kind === 'cookie' ? j.finding.name : j.finding.host,
+    ]);
     expect(rules).toEqual(
       expect.arrayContaining([
         ['marketing', 'www.facebook.com'],

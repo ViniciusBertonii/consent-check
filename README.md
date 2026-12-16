@@ -2,11 +2,11 @@
 
 > Find out whether a website fires marketing trackers before the visitor gives cookie consent.
 
-**Status:** banners done (M2): audit before any interaction, "Reject all" with a reload, optional "Accept all", 6 consent platforms plus generic labels. HTML and JSON reports come next (M3). Results, screenshots and numbers below are filled in only after they are measured.
+**Status:** reports done (M3): audit before any interaction, "Reject all" with a reload, optional "Accept all", HTML and JSON reports, CI workflow. Packaging and a measured run on public sites come next (M4). Results, screenshots and numbers below are filled in only after they are measured.
 
 ## The problem
 
-In the EU, the ePrivacy Directive requires prior consent before non-essential cookies and trackers run, and the GDPR sets the standard for that consent. Spain's data protection authority (AEPD) has fined companies for cookie infringements. Yet most marketing teams cannot answer a simple question: *does the Meta Pixel, GA4 or TikTok tag fire before the user clicks "Accept"?*
+In the EU, the ePrivacy Directive requires prior consent before non-essential cookies and trackers run, and the GDPR sets the standard for that consent. Spain's data protection authority (AEPD) has fined companies for cookie infringements. Yet most marketing teams cannot answer a simple question: _does the Meta Pixel, GA4 or TikTok tag fire before the user clicks "Accept"?_
 
 Checking by hand means opening DevTools, clearing cookies, reading hundreds of network requests and knowing which endpoints matter. `consent-check` does that in one command.
 
@@ -36,7 +36,7 @@ consent-check https://example.com
   Verdict: FAIL (2)
 ```
 
-*Example of the output format, not a real site.*
+_Example of the output format, not a real site._
 
 ### How the verdict works
 
@@ -48,7 +48,7 @@ The full rules are in [ADR-0004](docs/adr/0004-verdict-rules.md).
 
 ### Detail that matters: Google Consent Mode v2
 
-With Consent Mode v2 in *advanced* mode, GA4 and Google Ads send cookieless pings while consent is denied (`gcs=G100`). Some audit tools flag every one of them as a violation. Others ignore them. `consent-check` reads the `gcs` and `gcd` parameters and reports these pings in their own section, as a warning:
+With Consent Mode v2 in _advanced_ mode, GA4 and Google Ads send cookieless pings while consent is denied (`gcs=G100`). Some audit tools flag every one of them as a violation. Others ignore them. `consent-check` reads the `gcs` and `gcd` parameters and reports these pings in their own section, as a warning:
 
 - A ping with consent **denied** and no cookie set is reported, not counted.
 - A ping that says consent is **granted** before the user chose anything fails: the Consent Mode defaults are wrong.
@@ -62,8 +62,8 @@ Whether a cookieless ping needs consent is still debated: it still sends the IP 
 - [x] Detection and "Reject all" for 6 consent platforms and generic EN/ES/PT button labels, plus `--reject-selector` for banners no adapter recognises
 - [x] Optional "Accept all" phase (`--accept`) to confirm the tags exist
 - [x] Consent Mode v2 parsing
-- [ ] HTML report (accessible, readable on mobile) and JSON report
-- [x] Exit codes for CI: `1` when a site fails, `2` when a site could not be audited or the arguments are wrong, `0` otherwise (pass or warning)
+- [x] HTML report (accessible, readable on mobile, checked with axe-core) and JSON report, written to `--out` (default: the current folder)
+- [x] Exit codes for CI: `1` when a site fails, `2` when a site could not be audited, the reports could not be written or the arguments are wrong, `0` otherwise (pass or warning)
 - [ ] GitHub Action: `uses: viniciusbertonii/consent-check@v1`
 
 ## Running it locally
@@ -71,6 +71,8 @@ Whether a cookieless ping needs consent is still debated: it still sends the IP 
 ```bash
 npm install
 npx playwright install chromium
+npm run lint
+npm run typecheck
 npm test
 npm run build
 node dist/bin.js https://example.com
@@ -82,10 +84,10 @@ TypeScript · Node 24 · Playwright · Vitest · GitHub Actions · npm
 
 ## Quality bar
 
-- Unit tests for the tracker matcher, the Consent Mode parser and the verdict rules
+- Unit tests for the tracker matcher, the Consent Mode parser, the verdict rules and the reports
 - Integration tests against **local fixture sites** (a compliant site, a non-compliant site, a Consent Mode site, and one fixture per supported consent platform). These need no internet access, so CI runs are deterministic
-- Lint, typecheck and tests run in CI on every push
-- Report checked with axe-core (WCAG 2.2 AA)
+- Lint (Biome), typecheck, tests with an 80% line-coverage floor and the build run in CI on every push
+- HTML report checked with axe-core (WCAG 2.2 AA tags) at desktop and mobile widths, plus a control test proving the check catches a known violation
 
 ## Docs
 

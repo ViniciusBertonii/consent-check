@@ -5,10 +5,7 @@
       "id": "meta-pixel",
       "vendor": "Meta Pixel",
       "category": "marketing",
-      "patterns": [
-        { "host": "facebook.com", "path": "/tr" },
-        { "host": "connect.facebook.net" }
-      ],
+      "patterns": [{ "host": "facebook.com", "path": "/tr" }, { "host": "connect.facebook.net" }],
       "cookies": ["_fbp", "_fbc"]
     },
     {
@@ -26,10 +23,7 @@
       "id": "ga4",
       "vendor": "Google Analytics 4",
       "category": "analytics",
-      "patterns": [
-        { "host": "google-analytics.com" },
-        { "host": "analytics.google.com", "path": "/g/collect" }
-      ],
+      "patterns": [{ "host": "google-analytics.com" }, { "host": "analytics.google.com", "path": "/g/collect" }],
       "cookies": ["_ga", "_ga_*", "_gid"]
     },
     {
@@ -54,10 +48,7 @@
       "id": "linkedin-insight",
       "vendor": "LinkedIn Insight Tag",
       "category": "marketing",
-      "patterns": [
-        { "host": "snap.licdn.com" },
-        { "host": "px.ads.linkedin.com" }
-      ],
+      "patterns": [{ "host": "snap.licdn.com" }, { "host": "px.ads.linkedin.com" }],
       "cookies": ["li_fat_id"]
     },
     {
@@ -71,20 +62,14 @@
       "id": "pinterest-tag",
       "vendor": "Pinterest Tag",
       "category": "marketing",
-      "patterns": [
-        { "host": "ct.pinterest.com" },
-        { "host": "s.pinimg.com", "path": "/ct" }
-      ],
+      "patterns": [{ "host": "ct.pinterest.com" }, { "host": "s.pinimg.com", "path": "/ct" }],
       "cookies": ["_pin_unauth"]
     },
     {
       "id": "hotjar",
       "vendor": "Hotjar",
       "category": "analytics",
-      "patterns": [
-        { "host": "hotjar.com" },
-        { "host": "hotjar.io" }
-      ],
+      "patterns": [{ "host": "hotjar.com" }, { "host": "hotjar.io" }],
       "cookies": ["_hjSessionUser_*", "_hjSession_*"]
     },
     {
@@ -105,10 +90,7 @@
       "id": "onetrust",
       "vendor": "OneTrust",
       "category": "necessary",
-      "patterns": [
-        { "host": "cookielaw.org" },
-        { "host": "onetrust.com" }
-      ],
+      "patterns": [{ "host": "cookielaw.org" }, { "host": "onetrust.com" }],
       "cookies": []
     },
     {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchCookie, matchRequest, type Catalogue } from '../src/catalogue.js';
+import { type Catalogue, matchCookie, matchRequest } from '../src/catalogue.js';
 
 const catalogue: Catalogue = {
   version: 1,
