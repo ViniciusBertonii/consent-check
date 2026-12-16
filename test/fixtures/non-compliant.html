@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fixture: non-compliant shop</title>
+    <script>
+      // Meta Pixel before consent: cookie plus PageView, with the cookie value in the URL (must be redacted).
+      document.cookie = '_fbp=fb.1.1700000000.42; path=/';
+      new Image().src = 'https://www.facebook.com/tr?id=123&ev=PageView&fbp=fb.1.1700000000.42';
+      // An unknown third party with a visitor id (must be redacted).
+      new Image().src = 'https://tracker.example.net/p.gif?uid=42';
+      // TikTok fires late, but inside the observation window.
+      setTimeout(() => {
+        new Image().src = 'https://analytics.tiktok.com/api/v2/pixel?code=ABC';
+      }, 200);
+    </script>
+  </head>
+  <body>
+    <h1>Non-compliant shop</h1>
+    <img src="/logo.png" alt="" />
+  </body>
+</html>
