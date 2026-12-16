@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>consent-check demo page (not a real shop)</title>
+    <script>
+      // Demo only: the mistakes consent-check looks for, on purpose.
+      // 1. Meta Pixel before consent, with its cookie.
+      document.cookie = '_fbp=fb.1.1700000000.42; path=/';
+      new Image().src = 'https://www.facebook.com/tr?id=123&ev=PageView';
+      // 2. A cookieless GA4 ping with Consent Mode denied (reported, not counted).
+      new Image().src = 'https://region1.google-analytics.com/g/collect?v=2&tid=G-DEMO&gcs=G100&gcd=11p1p1p1p5';
+
+      function reject() {
+        document.getElementById('CybotCookiebotDialog').remove();
+        // 3. A tag that ignores "Reject all".
+        new Image().src = 'https://analytics.tiktok.com/api/v2/pixel?code=DEMO';
+      }
+      function accept() {
+        document.getElementById('CybotCookiebotDialog').remove();
+      }
+    </script>
+  </head>
+  <body>
+    <h1>Demo shop</h1>
+    <p>A fake page used to record the consent-check demo.</p>
+    <div id="CybotCookiebotDialog">
+      <p>We use cookies.</p>
+      <button id="CybotCookiebotDialogBodyButtonDecline" type="button" onclick="reject()">Deny</button>
+      <button id="CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll" type="button" onclick="accept()">Allow all</button>
+    </div>
+  </body>
+</html>

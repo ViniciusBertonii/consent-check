@@ -2,6 +2,10 @@
 
 > Find out whether a website fires marketing trackers before the visitor gives cookie consent.
 
+![consent-check auditing a demo page: Meta Pixel before consent, a tag that ignores "Reject all", and cookieless Consent Mode pings reported apart](https://raw.githubusercontent.com/ViniciusBertonii/consent-check/main/docs/demo.gif)
+
+_Recorded on a local demo page ([source](docs/demo/demo-shop.html), [script](docs/demo/demo.tape)), not a real shop._
+
 **Status:** ready to publish (M4): audit before any interaction, "Reject all" with a reload, optional "Accept all", HTML and JSON reports, CI workflow and GitHub Action. Published on npm as `consent-check`. Measured results are in the [technical report](docs/TECHNICAL-REPORT.md#7-results). Results, screenshots and numbers below are filled in only after they are measured.
 
 ## The problem
